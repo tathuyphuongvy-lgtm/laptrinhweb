@@ -1,0 +1,25 @@
+ATELIER - SPRING BOOT 4 + JSP/JSTL
+
+1. Giải nén toàn bộ ZIP.
+2. Cài JDK 21. Kiểm tra: java -version và javac -version.
+3. Dừng bản cũ bằng Ctrl+C nếu đang chiếm cổng 8080.
+4. Nhấp đúp scripts\run-demo.bat.
+5. Chờ Started AdminApplication rồi mở http://localhost:8080.
+
+Admin: admin / Admin@123
+User mẫu: user1 / User@123
+
+Để chạy mã nguồn trong VS Code:
+- Open Folder thư mục chứa pom.xml.
+- Mở Terminal PowerShell: .\mvnw.cmd spring-boot:run
+
+Dùng MySQL đang chạy tại localhost:3306:
+- Tạo database atelier_admin_db, hoặc cấp quyền cho ứng dụng tự tạo database.
+- Terminal PowerShell:
+  $env:DB_USERNAME="root"
+  $env:DB_PASSWORD="mat_khau_mysql_cua_ban"
+  .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=mysql"
+
+Kiểm tra đăng ký, login, logout; dùng ADMIN để thêm/sửa/xóa/tìm kiếm/chuyển trang Category và User.
+README.md có checklist đầy đủ và hướng dẫn tạo repo GitHub, commit, push, nộp link LMS.
+Script publish-github.ps1 dùng tên repository mặc định: springboot4-jsp-atelier-admin.

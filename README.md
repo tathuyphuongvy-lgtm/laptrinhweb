@@ -1,135 +1,195 @@
-# Bài tập 01 ngày 09/11/2026 — CRUD Category với JPA
+# Atelier · Spring Boot 4 · JSP/JSTL
 
+Bản giao diện riêng: sidebar xanh rêu đậm, nền kem, điểm nhấn cam đất; trang đăng nhập và dashboard được bố trí lại. Tính năng nghiệp vụ tương đương bản Catalog Admin.
 
-Project Java Web thực hiện CRUD Category và cấu hình/test JPA theo `link1.txt`, `link2.txt` của bài tập. Chủ đề cửa hàng quần áo **MÂY Fashion**: giao diện màu kem và nâu, minh họa trang phục, lưới bộ sưu tập, thống kê và form kèm ảnh xem trước.
+Bài tập đăng ký, đăng nhập, đăng xuất và CRUD Category/User dành cho ADMIN, có tìm kiếm và phân trang cho cả hai bảng.
 
-## Chủ đề
+## 1. Công nghệ
 
-Ứng dụng quản lý danh mục của cửa hàng quần áo theo yêu cầu CRUD JPA. Minh họa trang phục là SVG cục bộ, không cần tải ảnh từ bên ngoài. Chưa có giỏ hàng, thanh toán hoặc quản lý sản phẩm vì các chức năng này nằm ngoài hai tài liệu bài tập. Project không gắn tên hoặc MSSV của người dùng.
+- Java 21, **Spring Boot 4.0.0**, Maven Wrapper 3.9.11.
+- Spring MVC, Spring Security, Spring Data JPA, Jakarta Validation.
+- Giao diện **JSP/JSTL**, URI JSTL `jakarta.tags.core`, CSS cục bộ.
+- H2 lưu trên đĩa để chạy thử ngay; profile MySQL cho MySQL 8+.
+- Đóng gói executable **WAR** để JSP chạy với Tomcat nhúng; không đổi sang JAR.
 
-## Chức năng
+## 2. Chạy nhanh trên Windows (VS Code)
 
-- Thêm, xem danh sách, sửa, xóa Category.
-- Tên, ảnh từ URL hoặc upload, trạng thái Hoạt động/Khóa.
-- Kiểm tra tên rỗng/trùng, trạng thái, file ảnh và giới hạn 2 MB.
-- Tìm kiếm tên, phân trang 5 mục, thống kê tổng/đang hoạt động/đang khóa từ database.
-- Xem trước tên, trạng thái và ảnh khi nhập form; xem trước chưa lưu vào database.
-- Quan hệ Category–Video bằng `@OneToMany` và `@ManyToOne`; chặn xóa danh mục có video.
-- Test cấu hình JPA, transaction, rollback, đọc lại dữ liệu và quan hệ.
-
-## Yêu cầu và kiến trúc
-
-JDK **21**, Maven Wrapper 3.9.9, Tomcat **11**, MySQL **8.x**. Chạy demo dùng H2 và Tomcat nhúng nên không cần cài riêng MySQL/Tomcat. Lần đầu cần Internet để Maven tải thư viện.
-
-Luồng xử lý: **Servlet/JSP → Service → DAO → JPA/Hibernate → Database**.
-
-Hibernate ORM 6.6.59.Final / Jakarta Persistence 3.1, Servlet 6.1 và JSTL 3 được chọn thành bộ tương thích. Tài liệu mẫu trộn MySQL/SQL Server và có một số tên chưa đồng nhất (`category`/`categories`, `catename`/`categoryname`); project dùng MySQL, thống nhất tên thuộc tính, đóng EntityManager và rollback khi lỗi. Không dùng Spring Data JPA để thay thế DAO trong bài.
-
-Phần giao diện chỉ quản lý Category; Video dùng để cấu hình quan hệ và kiểm thử theo tài liệu. Hai tài liệu được cung cấp không có yêu cầu login/register. Nếu bài 01 trên lớp có yêu cầu riêng khác, cần đối chiếu thêm.
-
-## Font chữ và tiếng Việt
-
-Font Noto Sans hỗ trợ tiếng Việt được đóng gói trong `assets/fonts`, tải trực tiếp từ ứng dụng, không cần Google Fonts hay cài font trên máy. Biểu tượng giao diện dùng SVG; các trang JSP và request/response dùng UTF-8. License font kèm trong thư mục fonts.
-
-Khi thay bản cũ: dừng terminal bằng Ctrl+C, giải nén bản sửa vào thư mục mới rồi chạy lại. Trình duyệt nhấn Ctrl+F5. Nếu deploy WAR, dừng Tomcat, thay WAR và thư mục deploy cũ của ứng dụng để tránh dùng JSP đã cache. Không xóa database hoặc thư mục ảnh upload.
-
-## Chạy nhanh trên Windows
-
-1. Giải nén toàn bộ gói, mở thư mục **jpa-category-v2** có `pom.xml`.
-2. Nhấp đúp **CHAY_DEMO.bat**. Script tự chuyển về đúng thư mục, không cần gõ đường dẫn từ `C:\Users\PC`.
-3. Đợi dòng `Mở http://localhost:8080/...`.
-4. Mở **http://localhost:8080/jpa-category-v2/admin/categories**.
-5. Giữ terminal mở. Dừng bằng **Ctrl+C**.
-
-Demo dùng H2 file `data/fashion_jpa`, tự tạo 6 danh mục quần áo nếu database trống: Áo thun, Áo sơ mi, Áo khoác, Phụ kiện, Quần dài và Váy đầm. Tên, ảnh và trạng thái có thể sửa/xóa bình thường; dữ liệu được giữ giữa các lần chạy. Nếu xóa hết danh mục, lần chạy demo tiếp theo sẽ tạo lại dữ liệu mẫu. Không chạy bài cũ đồng thời trên cổng 8080.
-
-Trong VS Code: **File → Open Folder → jpa-category-v2 → Terminal → New Terminal**, chạy:
+1. Giải nén toàn bộ ZIP, ví dụ `D:\springboot4-jsp-atelier-admin`. Không mở và chạy trực tiếp bên trong ZIP.
+2. Cài **JDK 21** (Temurin hoặc Microsoft OpenJDK). Mở Terminal mới, chạy `java -version` và `javac -version`, cả hai cần là 21. Nếu có nhiều Java, đặt `JAVA_HOME` trỏ đến thư mục JDK 21.
+3. Trong VS Code chọn **File → Open Folder**, mở thư mục có `pom.xml`, `mvnw.cmd` và `src`.
+4. Bản ZIP có WAR dựng sẵn: nhấp đúp **`scripts\run-demo.bat`**. Hoặc chạy trong Terminal:
 
 ```powershell
-.\CHAY_DEMO.bat
+java -jar .\dist\category-user-admin.war
 ```
 
-Lệnh tương đương:
+5. Chờ log `Started AdminApplication`, mở **http://localhost:8080**.
+6. Dừng server bằng **Ctrl+C**. Giữ Terminal mở khi sử dụng ứng dụng.
+
+Nếu tải mã nguồn từ GitHub (không có thư mục `dist`), chạy:
 
 ```powershell
-.\mvnw.cmd -U test-compile exec:java "-Dexec.mainClass=vn.iotstar.dev.DevServer" "-Dexec.classpathScope=test" "-Dapp.db=h2" "-Ddemo.seed=true"
+.\mvnw.cmd spring-boot:run
 ```
 
-Nếu 8080 bận, dừng ứng dụng cũ hoặc thêm `"-Dhttp.port=8081"` vào lệnh tương đương, rồi mở URL cổng 8081. Linux/macOS thay `.\mvnw.cmd` bằng `./mvnw` và chạy `chmod +x mvnw` nếu cần.
+Maven Wrapper tự tải Maven và thư viện ở lần đầu, cần Internet. Không cần cài Maven riêng hay Tomcat riêng. Mã nguồn được biên dịch khi chạy lệnh này.
 
-## Chạy MySQL để trình bày bài
+Trên Linux/macOS:
 
-1. MySQL Workbench: chạy `database/01_create_database.sql`. Database riêng **fashion_jpa**, không sử dụng database bài cũ.
-2. Copy `config/db.properties.example` thành `config/db.properties`.
-3. Sửa `db.user`, `db.password` và `db.url` cho đúng máy của bạn.
-4. Chạy **CHAY_MYSQL.bat**. Nếu thiếu file cấu hình, script sẽ tạo bản mẫu và yêu cầu bạn sửa trước khi chạy lại.
-5. Mở **http://localhost:8080/jpa-category-v2/admin/categories**.
+```bash
+chmod +x mvnw scripts/run-demo.sh
+./mvnw spring-boot:run
+```
 
-Hibernate tự tạo bảng `categories`, `videos`, unique constraint và foreign key. `hibernate.hbm2ddl.auto=update` giữ dữ liệu hiện có. Sau lần khởi động đầu tiên, có thể chạy `database/02_sample_data.sql` để thêm dữ liệu minh họa.
+**Lưu ý khi sửa code:** `run-demo.bat` ưu tiên WAR trong `dist`. Sau khi sửa, dùng `mvnw.cmd spring-boot:run` để chạy code mới; hoặc chạy `scripts\build.bat` để dựng lại WAR.
 
-Mật khẩu thật chỉ ở `config/db.properties`, không commit Git. Thứ tự cấu hình: Java system properties → biến môi trường → `config/db.properties` → mặc định persistence.xml. Thư mục upload mặc định `jpa-category-v2-uploads` trong home của người chạy Java; có thể đặt biến `UPLOAD_DIR` hoặc `-Dupload.dir`.
+## 3. Tài khoản mẫu
 
-### Deploy WAR lên Tomcat ngoài
+| Vai trò | Tên đăng nhập | Mật khẩu |
+| --- | --- | --- |
+| ADMIN | `admin` | `Admin@123` |
+| USER | `user1` đến `user12` | `User@123` |
 
-- Bản đã build: `dist/jpa-category-v2.war`. Hoặc build lại bằng `.\mvnw.cmd clean package` và dùng `target/jpa-category-v2.war`.
-- Dùng JDK 21 + Tomcat 11. Copy `config/setenv.bat.example` vào `Tomcat/bin/setenv.bat`, sửa `JAVA_HOME` đúng thư mục JDK, `DB_USER`, `DB_PASSWORD` và URL DB.
-- Tomcat ngoài không tự tìm file cấu hình trong thư mục source; dùng setenv như trên, hoặc trỏ đường dẫn tuyệt đối bằng `-Ddb.config` trong `CATALINA_OPTS`.
-- Dừng Tomcat, copy WAR vào `Tomcat/webapps`, chạy `Tomcat/bin/catalina.bat run`.
-- Mở URL `/jpa-category-v2/admin/categories`. Nếu deploy lại, dừng Tomcat và xóa WAR cùng thư mục deploy `webapps/jpa-category-v2` cũ trước khi copy bản mới. Ảnh upload được lưu ngoài thư mục deploy.
+Lần khởi động đầu tạo 12 danh mục quần áo/phụ kiện và 13 tài khoản, đủ để kiểm tra phân trang. Chỉ tạo dữ liệu mẫu khi bảng tương ứng rỗng; không ghi đè dữ liệu đã chỉnh sửa. Đây là tài khoản demo công khai trong mã nguồn, nên đổi mật khẩu nếu dùng ngoài phạm vi bài tập.
 
-## Cấu hình và test JPA
+Dữ liệu H2 nằm ở `data/atelier-admin.mv.db` tính từ thư mục chạy lệnh. Khởi động từ thư mục gốc dự án để giữ đúng vị trí dữ liệu. Tắt ứng dụng rồi mở lại vẫn còn dữ liệu. Để làm lại dữ liệu mẫu: dừng server, sao lưu nếu cần, xóa thư mục `data`, chạy lại.
 
-File `src/main/resources/META-INF/persistence.xml` khai báo persistence unit `jpa-hibernate-mysql`. `JpaConfig` dùng một EntityManagerFactory cho ứng dụng; DAO cấp và đóng một EntityManager cho mỗi thao tác.
+## 4. Kiểm tra chức năng theo thứ tự
 
-Chạy test tự động không cần MySQL:
+| Bước | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Khi chưa đăng nhập, mở `/admin/users` | Chuyển về trang đăng nhập |
+| 2 | Đăng ký ở `/register`, nhập mật khẩu tối thiểu 8 ký tự và xác nhận đúng | Tạo tài khoản USER, chuyển về đăng nhập |
+| 3 | Đăng ký bằng tên hoặc email đã dùng / xác nhận mật khẩu sai | Hiện thông báo, không tạo bản ghi |
+| 4 | Đăng nhập bằng tài khoản vừa tạo | Hiện trang chủ và thông tin tài khoản |
+| 5 | Với USER, nhập URL `/admin` hoặc `/admin/categories` | HTTP 403, không có quyền quản trị |
+| 6 | Nhấn Đăng xuất | Quay về đăng nhập, phiên đăng nhập kết thúc |
+| 7 | Đăng nhập `admin` / `Admin@123`, chọn Tổng quan | Hiện số Category/User/ADMIN |
+| 8 | Category → Thêm danh mục, nhập `Áo demo`, mô tả rồi Lưu | Danh mục xuất hiện trong danh sách |
+| 9 | Tìm `Áo demo`, sửa thành `Áo demo mới` | Tìm kiếm và cập nhật đúng |
+| 10 | Thử thêm tên danh mục trùng / để trống tên | Báo lỗi và không lưu |
+| 11 | Đặt lại tìm kiếm, chọn 5/10/20 dòng, chuyển trang | Đúng số dòng và tổng số trang |
+| 12 | Xóa danh mục vừa tạo và xác nhận | Bản ghi bị xóa |
+| 13 | User → Thêm tài khoản, nhập username/email/họ tên/mật khẩu/vai trò | Tạo tài khoản; mật khẩu lưu dưới dạng BCrypt |
+| 14 | Tìm tài khoản theo username, email hoặc họ tên | Chỉ hiện tài khoản phù hợp |
+| 15 | Sửa tài khoản, để trống mật khẩu | Giữ nguyên mật khẩu hiện tại |
+| 16 | Sửa mật khẩu, vai trò hoặc khóa tài khoản thử | Lưu thay đổi; tài khoản bị khóa không đăng nhập được |
+| 17 | Chuyển trang trong User; xóa tài khoản thử | Phân trang và xóa hoạt động |
+| 18 | Thử tự xóa / tự khóa / tự hạ quyền admin đang đăng nhập | Bị chặn, giữ quyền quản trị |
+| 19 | Tìm từ khóa không tồn tại | Hiện trạng thái không có kết quả |
+| 20 | Đăng xuất và truy cập lại URL quản trị | Yêu cầu đăng nhập lại |
+
+Để kiểm tra việc khóa tài khoản đang đăng nhập, dùng cửa sổ ẩn danh đăng nhập USER và cửa sổ thường đăng nhập ADMIN. ADMIN khóa USER; lần truy cập kế tiếp trong cửa sổ USER sẽ bị yêu cầu đăng nhập lại. Đổi vai trò, đổi username hoặc xóa tài khoản cũng kết thúc quyền truy cập cũ ở lần yêu cầu kế tiếp.
+
+## 5. URL chính
+
+| URL | Quyền | Chức năng |
+| --- | --- | --- |
+| `/register` | Công khai | Đăng ký |
+| `/login` | Công khai | Đăng nhập |
+| `/logout` | POST, có CSRF | Đăng xuất qua nút trên giao diện |
+| `/home` | Đã đăng nhập | Thông tin tài khoản |
+| `/admin` | ADMIN | Tổng quan |
+| `/admin/categories` | ADMIN | Xem, tìm kiếm, phân trang Category |
+| `/admin/categories/new` | ADMIN | Thêm Category |
+| `/admin/categories/{id}/edit` | ADMIN | Sửa Category |
+| `/admin/users` | ADMIN | Xem, tìm kiếm, phân trang User |
+| `/admin/users/new` | ADMIN | Thêm User |
+| `/admin/users/{id}/edit` | ADMIN | Sửa User |
+
+Mọi thao tác thêm, sửa, xóa và đăng xuất dùng POST có CSRF. Tìm kiếm giữ từ khóa khi chuyển trang; số trang không hợp lệ được đưa về trang hợp lệ. JSP escape dữ liệu nhập để tránh chèn HTML. Mật khẩu không được hiển thị trong bảng User hay trả lại ở form sửa. Đăng ký không thể tự chọn ADMIN.
+
+## 6. Dùng MySQL (tùy chọn)
+
+1. Mở MySQL 8+, tạo database bằng `database/schema-mysql.sql` hoặc cho phép ứng dụng tự tạo qua JDBC URL mặc định.
+2. Mở PowerShell tại thư mục gốc dự án:
+
+```powershell
+$env:DB_USERNAME="root"
+$env:DB_PASSWORD="mat_khau_mysql_cua_ban"
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=mysql"
+```
+
+Hoặc chạy WAR:
+
+```powershell
+java -jar .\dist\category-user-admin.war --spring.profiles.active=mysql
+```
+
+Profile `mysql` thay hoàn toàn database H2. Dữ liệu H2 không tự chuyển sang MySQL. Có thể đặt `DB_URL` để đổi host/port/database. Không ghi mật khẩu thật vào Git. Nếu không muốn tài khoản mẫu, đặt `$env:SEED_DEMO="false"` trước khi khởi động; khi đó cần tự chuẩn bị tài khoản admin trong môi trường của bạn.
+
+## 7. Build và kiểm thử
 
 ```powershell
 .\mvnw.cmd clean verify
+java -jar .\target\category-user-admin.war
 ```
 
-Hoặc nhấp đúp `KIEM_TRA_BAI.bat`. Các test dùng H2 in-memory riêng, không xóa dữ liệu demo hay MySQL. Báo cáo trong `target/surefire-reports`.
+`ApplicationIntegrationTest` chạy Tomcat thật ở cổng ngẫu nhiên, render JSP thật và dùng database H2 riêng trong bộ nhớ. Kiểm tra đăng ký, BCrypt, đăng nhập sai/đúng, logout, quyền USER/ADMIN, CSRF, CRUD, tìm kiếm, phân trang, dữ liệu tiếng Việt/HTML, giữ mật khẩu khi để trống, tự bảo vệ admin và thu hồi phiên của tài khoản bị khóa. Không làm thay đổi database demo.
 
-Test MySQL theo tài liệu sau khi tạo/sửa `config/db.properties`:
+## 8. Tạo repository GitHub và commit
+
+Repository nên chứa mã nguồn, `pom.xml`, Maven Wrapper, README, SQL và test. `.gitignore` bỏ qua `target`, `dist`, `data`, log, IDE và `.env`. Không đưa database hay mật khẩu MySQL thật lên GitHub.
+
+Cách nhanh nếu có **Git** và **GitHub CLI** (lệnh `gh`):
 
 ```powershell
-.\mvnw.cmd compile exec:java "-Dexec.mainClass=vn.iotstar.config.JpaSmokeTest"
+powershell -ExecutionPolicy Bypass -File .\scripts\publish-github.ps1 -Public
 ```
 
-Chương trình persist Category + Video trong một transaction, xóa persistence context, đọc lại quan hệ, sau đó dọn dữ liệu test. Thành công khi có dòng `JPA TEST OK` và `Đã dọn dữ liệu kiểm thử`.
+Script sẽ mở đăng nhập GitHub nếu cần, tạo Git repository ở máy, commit và tạo repository mới `springboot4-jsp-atelier-admin`, rồi push. Cờ `-Public` cho phép giảng viên xem mà không cần cấp quyền. Bỏ cờ này để tạo repository private. Nếu tên đã tồn tại, đổi tên:
 
-Trước khi nộp, kiểm tra thêm/sửa/xóa, tìm tên, tạo trên 5 mục để thử phân trang, đổi ảnh và trạng thái. Thử tên rỗng/trùng, file không phải ảnh và ảnh >2 MB. Trong Workbench kiểm tra `USE fashion_jpa; SHOW TABLES; SELECT * FROM categories; SELECT * FROM videos;`. Chụp minh chứng nếu giảng viên yêu cầu.
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\publish-github.ps1 -RepoName "baitap-springboot4-category-user" -Public
+```
 
-## Đối chiếu yêu cầu
+Cách thủ công:
 
-| Yêu cầu trong tài liệu | File triển khai |
-| --- | --- |
-| Cấu hình và test JPA | `config/JpaConfig.java`, `config/JpaSmokeTest.java`, `META-INF/persistence.xml` |
-| Category, Video, quan hệ JPA | `entity/Category.java`, `entity/Video.java` |
-| DAO + interface | `dao/ICategoryDao.java`, `dao/impl/CategoryDao.java` |
-| Service + interface | `service/ICategoryService.java`, `service/impl/CategoryServiceImpl.java` |
-| Controller nhận request | `controller/CategoryController.java` |
-| List/add/edit bằng JSP | `src/main/webapp/WEB-INF/views/admin/` |
-| Upload, đọc và dọn ảnh | `web/ImageStorage.java`, `controller/ImageController.java` |
-| Giao diện mới | `assets/style.css`, `assets/app.js`, các JSP/JSPF |
-| Kiểm thử | `src/test/java/vn/iotstar/` |
+1. Đăng nhập GitHub, bấm **+ → New repository**, đặt tên, chọn Public để giảng viên truy cập. Để repository trống (không tạo README/.gitignore/license từ giao diện).
+2. Tại thư mục dự án chạy các lệnh dưới đây, thay `TEN_GITHUB` bằng tài khoản của bạn:
 
-Các đường dẫn Java ở bảng trên tương đối với `src/main/java/vn/iotstar/`.
+```powershell
+git init -b main
+git add .
+git commit -m "Implement Spring Boot 4 JSP auth and admin CRUD"
+git remote add origin https://github.com/TEN_GITHUB/springboot4-jsp-atelier-admin.git
+git push -u origin main
+```
 
-## Đưa source lên GitHub và nộp
+Nếu Git báo thiếu danh tính tác giả, chạy `git config user.name "Ten cua ban"` và `git config user.email "email_github_cua_ban"` rồi commit lại. Không nhập mật khẩu/token vào mã nguồn.
 
-Xem **HUONG_DAN_GITHUB.md**. Gói này đã có source và WAR; chưa upload GitHub hoặc nộp UTExLMS thay bạn. Không đưa `target`, `dist`, `data`, mật khẩu thật hoặc chỉ một file ZIP lên repository. `.gitignore` đã bỏ qua các mục cần thiết khi dùng Git.
+## 9. Nộp UTExLMS
 
-## Khi có lỗi
+1. Mở đúng học phần và bài tập.
+2. Chọn **Add submission / Thêm bài nộp**.
+3. Dán link repository GitHub thực tế vào ô **Online text / Văn bản trực tuyến**, ví dụ `https://github.com/TEN_GITHUB/springboot4-jsp-atelier-admin`.
+4. **Save changes / Lưu thay đổi**; nếu bài có bước **Submit assignment / Nộp bài**, bấm tiếp và xác nhận.
+5. Kiểm tra trạng thái **Submitted for grading / Đã nộp để chấm** hoặc trạng thái tương ứng của học phần; mở lại link để bảo đảm giảng viên truy cập được.
 
-| Lỗi | Xử lý |
-| --- | --- |
-| `JAVA_HOME`, `javac` | Cài JDK 21 đầy đủ và kiểm tra `.\mvnw.cmd -v` |
-| Không tìm thấy đường dẫn script | Nhấp đúp `CHAY_DEMO.bat` từ thư mục đã giải nén, không chạy bên trong ZIP |
-| Maven `Connect timed out` | Kiểm tra mạng, chạy lại lệnh có `-U`; thử mạng khác nếu cần. `-U` không sửa được mạng mất kết nối |
-| `Access denied for user` | Kiểm tra tài khoản MySQL, sửa cấu hình rồi khởi động lại |
-| `Unknown database` | Chạy `01_create_database.sql` |
-| 404 | Kiểm tra đúng context `/jpa-category-v2`, Tomcat đã start thành công |
-| 403 khi gửi form | Reload form để lấy session/token mới |
-| Ảnh link không hiển thị | Dùng URL ảnh trực tiếp và nguồn cho phép nhúng; thử upload từ máy |
+Loại ô nộp phụ thuộc cấu hình của giảng viên. Nếu chỉ cho tải tệp, nộp tệp chứa đường dẫn theo hướng dẫn của môn học. README này không phải bằng chứng đã tạo repository hay đã nộp LMS; chỉ kết quả trực tiếp trên GitHub/LMS mới xác nhận được hai việc đó.
 
-Ứng dụng dành cho thực hành cục bộ, chưa có đăng nhập quản trị. H2 test không thay thế kiểm chứng trực tiếp trên MySQL.
+## 10. Cấu trúc mã nguồn
+
+```text
+src/main/java/vn/edu/utex/admin/
+  config/         Security, thu hồi quyền cũ, dữ liệu demo
+  model/          AppUser, Category, Role
+  repository/     Spring Data JPA
+  service/        Quy tắc nghiệp vụ, xử lý tìm kiếm/phân trang
+  web/            Controller MVC và form validation
+src/main/webapp/WEB-INF/views/   JSP
+src/main/webapp/WEB-INF/tags/    JSTL pagination tag
+src/main/resources/static/css/  Giao diện
+src/test/                       Kiểm thử tích hợp HTTP
+scripts/                        Chạy, build và đưa mã lên GitHub
+```
+
+## 11. Lỗi thường gặp
+
+- **Cổng 8080 đã được dùng:** dừng ứng dụng cũ bằng Ctrl+C, hoặc chạy `java -jar .\dist\category-user-admin.war --server.port=8081` rồi mở `http://localhost:8081`.
+- **Java không tìm thấy / UnsupportedClassVersionError / release version 21 not supported:** kiểm tra `JAVA_HOME`, `java -version`, `javac -version`, `mvnw.cmd -v`; dùng JDK 21 và mở Terminal mới.
+- **Database may be already in use:** không chạy hai phiên demo cùng lúc trên cùng thư mục dữ liệu.
+- **Maven tải thư viện lỗi:** kiểm tra Internet/proxy. Lần đầu có thể mất vài phút. Bản WAR trong ZIP có sẵn thư viện để chạy mà không cần tải Maven.
+- **MySQL Access denied:** kiểm tra `DB_USERNAME`, `DB_PASSWORD`, cổng MySQL và quyền tạo database.
+- **Sửa code nhưng không thay đổi:** dùng `mvnw.cmd spring-boot:run`, hoặc build lại trước khi chạy WAR.
+- **Đóng trang rồi mở vẫn đăng nhập:** cookie phiên còn hiệu lực; dùng nút Đăng xuất để kết thúc phiên.

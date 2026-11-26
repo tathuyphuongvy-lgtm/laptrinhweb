@@ -1,0 +1,15 @@
+<%@ page pageEncoding="UTF-8" %>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title><c:out value="${pageTitle}"/> · Atelier</title><link rel="stylesheet" href="<c:url value='/css/app.css'/>"></head>
+<body class="${empty pageContext.request.userPrincipal ? 'guest' : 'signed-in'}">
+<aside class="sidebar"><a class="brand" href="<c:url value='/home'/>"><span class="brand-icon">a.</span><span>atelier<small>QUẢN TRỊ CỬA HÀNG</small></span></a>
+<div class="sidebar-label">KHÔNG GIAN LÀM VIỆC</div><nav class="side-nav">
+<a href="<c:url value='/home'/>"><span class="nav-symbol">⌂</span>Trang chủ</a>
+<c:if test="${pageContext.request.isUserInRole('ADMIN')}">
+<a class="${pageTitle == 'Tổng quan' ? 'selected' : ''}" href="<c:url value='/admin'/>"><span class="nav-symbol">◫</span>Tổng quan</a>
+<a class="${pageTitle.contains('Category') ? 'selected' : ''}" href="<c:url value='/admin/categories'/>"><span class="nav-symbol">▤</span>Category</a>
+<a class="${pageTitle.contains('User') ? 'selected' : ''}" href="<c:url value='/admin/users'/>"><span class="nav-symbol">◎</span>User</a></c:if></nav>
+<div class="sidebar-note"><span class="status-dot"></span> Gọn gàng hơn mỗi ngày.<p>Danh mục và tài khoản,<br>trong một không gian.</p></div></aside>
+<div class="workspace"><header class="topbar"><a class="guest-brand" href="<c:url value='/home'/>">atelier<span> / STORE MANAGEMENT</span></a><div class="workspace-label">BẢNG ĐIỀU KHIỂN <span>/</span> <c:out value="${pageTitle}"/></div>
+<div class="top-actions"><c:choose><c:when test="${not empty pageContext.request.userPrincipal}"><span class="identity"><span class="avatar">A</span><c:out value="${pageContext.request.userPrincipal.name}"/></span><form method="post" action="<c:url value='/logout'/>"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"><button class="btn small ghost">Đăng xuất ↗</button></form></c:when><c:otherwise><a href="<c:url value='/login'/>">Đăng nhập</a><a class="btn small secondary" href="<c:url value='/register'/>">Tạo tài khoản ↗</a></c:otherwise></c:choose></div></header>
+<main class="container"><c:if test="${not empty success}"><div class="alert success" role="status"><c:out value="${success}"/></div></c:if><c:if test="${not empty error}"><div class="alert danger" role="alert"><c:out value="${error}"/></div></c:if>
